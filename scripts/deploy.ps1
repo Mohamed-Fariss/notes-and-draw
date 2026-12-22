@@ -1,76 +1,52 @@
-param(
-    [Parameter(Mandatory=$true)]
-    [string]$Token
-)
+# Builds the app and publishes it to https://notes-and-draw.github.io/
+# Requires Node.js, git and the GitHub CLI, signed in with `gh auth login`.
 
-$owner = "Fariss-mohamed"
-$repo = "notes-and-draw"
-$branch = "gh-pages"
+$ErrorActionPreference = "Stop"
 
-$headers = @{
-    Authorization = "Bearer $Token"
-    Accept = "application/vnd.github.v3+json"
-    "User-Agent" = "PWA-Deployment-Script"
+$siteRepo = "notes-and-draw/notes-and-draw.github.io"
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$siteDir = Join-Path ([System.IO.Path]::GetTempPath()) ("notes-and-draw-site-" + [guid]::NewGuid())
+
+function Invoke-Native {
+    param([string]$Command, [string[]]$Arguments)
+    & $Command @Arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "$Command failed with exit code $LASTEXITCODE"
+    }
 }
 
-Write-Host "==> Verifying GitHub Authentication..."
+Push-Location $root
 try {
-    $repoData = Invoke-RestMethod -Uri ("https://api.github.com/repos/{0}/{1}" -f $owner, $repo) -Headers $headers
-    Write-Host ("Authenticated successfully as repository: {0}" -f $repoData.full_name)
-} catch {
-    Write-Error ("Authentication failed: {0}" -f $_.Exception.Message)
-    exit 1
-}
+    Write-Host "==> Building..."
+    Invoke-Native "npm" @("run", "build")
 
-# 1. Push main branch via git using token
-Write-Host "==> Pushing source commits to main branch..."
-$pushUrl = ("https://{0}:{1}@github.com/{0}/{1}.git" -f $owner, $Token, $repo)
-try {
-    & "C:\Users\fariss\PortableGit\cmd\git.exe" push $pushUrl main
-    Write-Host "Source commits pushed to main branch successfully."
-} catch {
-    Write-Warning ("Direct git push notice: {0}. Continuing with API upload..." -f $_.Exception.Message)
-}
+    $login = Invoke-Native "gh" @("api", "user", "--jq", ".login")
+    $userId = Invoke-Native "gh" @("api", "user", "--jq", ".id")
+    $source = Invoke-Native "git" @("rev-parse", "--short", "HEAD")
 
-# 2. Upload dist files to gh-pages branch
-$distPath = (Resolve-Path (Join-Path $PSScriptRoot "..\dist")).Path
-$files = Get-ChildItem -Path $distPath -Recurse -File
+    Write-Host "==> Publishing to $siteRepo..."
+    $auth = @("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential")
+    Invoke-Native "git" ($auth + @("clone", "--quiet", "https://github.com/$siteRepo.git", $siteDir))
 
-Write-Host ("==> Uploading {0} dist files to '{1}' branch via GitHub API..." -f $files.Count, $branch)
+    # Replace the published files with the new build
+    Get-ChildItem -LiteralPath $siteDir -Force |
+        Where-Object { $_.Name -ne ".git" } |
+        Remove-Item -Recurse -Force
+    Copy-Item -Path (Join-Path $root "dist\*") -Destination $siteDir -Recurse
 
-foreach ($file in $files) {
-    $relativePath = $file.FullName.Substring($distPath.Length + 1).Replace('\', '/')
-    $contentBytes = [System.IO.File]::ReadAllBytes($file.FullName)
-    $contentBase64 = [System.Convert]::ToBase64String($contentBytes)
-
-    # Check if file exists on gh-pages branch to get its SHA
-    $fileSha = $null
-    $checkUrl = "https://api.github.com/repos/{0}/{1}/contents/{2}?ref={3}" -f $owner, $repo, $relativePath, $branch
-    try {
-        $existing = Invoke-RestMethod -Uri $checkUrl -Headers $headers -ErrorAction Stop
-        $fileSha = $existing.sha
-    } catch {
-        # File doesn't exist yet on gh-pages
+    Set-Location $siteDir
+    Invoke-Native "git" @("add", "--all")
+    if (-not (Invoke-Native "git" @("status", "--porcelain"))) {
+        Write-Host "==> Nothing changed, the site is already up to date."
+        return
     }
-
-    $bodyObj = @{
-        message = ("Deploy PWA fix: {0}" -f $relativePath)
-        content = $contentBase64
-        branch = $branch
-    }
-    if ($fileSha) {
-        $bodyObj["sha"] = $fileSha
-    }
-
-    $jsonBody = $bodyObj | ConvertTo-Json -Compress
-    $putUrl = "https://api.github.com/repos/{0}/{1}/contents/{2}" -f $owner, $repo, $relativePath
-
-    try {
-        $result = Invoke-RestMethod -Uri $putUrl -Method Put -Headers $headers -Body $jsonBody -ContentType "application/json"
-        Write-Host ("  [OK] Uploaded: {0}" -f $relativePath)
-    } catch {
-        Write-Host ("  [FAIL] {0}: {1}" -f $relativePath, $_.Exception.Message)
+    $author = @("-c", "user.name=$login", "-c", "user.email=$userId+$login@users.noreply.github.com")
+    Invoke-Native "git" ($author + @("commit", "--quiet", "-m", "Deploy $source"))
+    Invoke-Native "git" ($auth + @("push", "--quiet", "origin", "HEAD:main"))
+    Write-Host "==> Done. The site updates in about a minute."
+} finally {
+    Pop-Location
+    if (Test-Path -LiteralPath $siteDir) {
+        Remove-Item -LiteralPath $siteDir -Recurse -Force
     }
 }
-
-Write-Host "==> All files deployed to gh-pages branch."

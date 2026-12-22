@@ -1,5 +1,7 @@
 # Notes & Draw
 
+**Open the app: <https://notes-and-draw.github.io/>**
+
 A lightweight notebook for typed notes and handwriting. It runs in the browser and can be installed on Android as a Progressive Web App.
 
 ## Features
@@ -41,4 +43,10 @@ npm run dev
 
 ## Deployment
 
-The app is built with Vite and React for the `/notes-and-draw/` path (see `repoName` in `vite.config.ts`). The built files live on the `gh-pages` branch.
+The app is published at <https://notes-and-draw.github.io/>, from the [`notes-and-draw.github.io`](https://github.com/notes-and-draw/notes-and-draw.github.io) repository, which only holds the built files.
+
+To build and publish it, sign in once with `gh auth login` ([GitHub CLI](https://cli.github.com)), then run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/deploy.ps1
+```
