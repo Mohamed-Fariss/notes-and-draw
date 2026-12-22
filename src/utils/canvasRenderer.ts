@@ -1,5 +1,9 @@
 import type { Stroke, BackgroundType, Point } from '../types';
 
+// Digital notebook sheet dimensions (3:4 aspect ratio). Strokes use these coordinates.
+export const SHEET_WIDTH = 900;
+export const SHEET_HEIGHT = 1200;
+
 export interface CanvasDimensions {
   width: number;
   height: number;
@@ -216,8 +220,11 @@ export function renderPageToCanvas(
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
+  // Strokes are stored in sheet coordinates, so scale the sheet to the export size
+  ctx.scale(width / SHEET_WIDTH, height / SHEET_HEIGHT);
+
   // Render background
-  drawPaperBackground(ctx, width, height, background);
+  drawPaperBackground(ctx, SHEET_WIDTH, SHEET_HEIGHT, background);
 
   // Render strokes
   for (const stroke of strokes) {

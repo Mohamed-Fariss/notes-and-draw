@@ -28,6 +28,9 @@ export function App() {
   const { canInstall, isStandalone, isOnline, triggerInstall } = usePWA();
 
   const saveTimerRef = useRef<number | null>(null);
+  // Latest unsaved version of each note, keyed by id, so that editing a second
+  // note before the timer fires never drops the first one's changes.
+  const pendingSavesRef = useRef<Map<string, Note>>(new Map());
 
   // Screen size detection
   useEffect(() => {
@@ -76,23 +79,55 @@ export function App() {
   // Active note instance
   const activeNote = notes.find((n) => n.id === activeNoteId) || null;
 
+  // Write every pending note to storage right away
+  const flushPendingSaves = useCallback(async () => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+
+    const notesToSave = [...pendingSavesRef.current.values()];
+    pendingSavesRef.current.clear();
+    if (notesToSave.length === 0) return;
+
+    const results = await Promise.allSettled(
+      notesToSave.map((note) => storage.saveNote(note))
+    );
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        console.error('Failed to persist note:', result.reason);
+      }
+    }
+
+    // Newer edits may have been queued while these were being written
+    if (pendingSavesRef.current.size === 0) {
+      setIsSaving(false);
+    }
+  }, []);
+
   // Debounced auto-save function
   const triggerAutoSave = useCallback((noteToSave: Note) => {
     setIsSaving(true);
+    pendingSavesRef.current.set(noteToSave.id, noteToSave);
     if (saveTimerRef.current) {
       clearTimeout(saveTimerRef.current);
     }
+    saveTimerRef.current = setTimeout(flushPendingSaves, 350);
+  }, [flushPendingSaves]);
 
-    saveTimerRef.current = setTimeout(async () => {
-      try {
-        await storage.saveNote(noteToSave);
-      } catch (err) {
-        console.error('Failed to persist note:', err);
-      } finally {
-        setIsSaving(false);
-      }
-    }, 350);
-  }, []);
+  // Don't wait for the timer when the app is hidden or closed
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') flushPendingSaves();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', flushPendingSaves);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', flushPendingSaves);
+    };
+  }, [flushPendingSaves]);
 
   // Update Note handler
   const handleUpdateNote = (updatedNote: Note) => {
@@ -130,6 +165,8 @@ export function App() {
 
   // Delete Note
   const handleDeleteNote = async (noteId: string) => {
+    // A queued save must not bring the deleted note back
+    pendingSavesRef.current.delete(noteId);
     await storage.deleteNote(noteId);
     const updatedNotes = notes.filter((n) => n.id !== noteId);
     setNotes(updatedNotes);
