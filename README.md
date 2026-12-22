@@ -1,32 +1,44 @@
-# React + TypeScript + Vite
+# Notes & Draw
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A lightweight notebook for typed notes and handwriting. It runs in the browser and can be installed on Android as a Progressive Web App.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Typed notes** with Markdown shortcuts: headings, bold, italic, lists, checklists, quotes and code
+- **Handwriting** with pen, highlighter and eraser, several colors and thicknesses, and undo/redo
+- **Several pages per note**, with plain, lined, graph or dotted paper
+- **Folders**, pinned notes and search
+- **Export** to PDF, PNG and Markdown, or print
+- **Works offline** and saves automatically
 
-## React Compiler
+## Your data
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Notes are stored only in the browser, on the device you use (IndexedDB). There is no account and no sync: clearing the browser's site data deletes the notes. Export anything you want to keep.
 
-## Expanding the Oxlint configuration
+## Development
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+Requires [Node.js](https://nodejs.org).
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and build into `dist/` |
+| `npm run lint` | Run Oxlint |
+| `npm run preview` | Serve the production build locally |
+
+## Project structure
+
+- `src/App.tsx`: app state and auto-save
+- `src/components/`: sidebar, editor, drawing canvas and dialogs
+- `src/services/db.ts`: IndexedDB storage
+- `src/services/export.ts`: PDF, PNG and Markdown export
+- `src/utils/`: canvas and text rendering
+
+## Deployment
+
+The app is built with Vite and React for the `/notes-and-draw/` path (see `repoName` in `vite.config.ts`). The built files live on the `gh-pages` branch.

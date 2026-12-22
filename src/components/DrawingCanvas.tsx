@@ -10,11 +10,11 @@ import {
   FilePlus,
   ChevronLeft,
   ChevronRight,
-  Maximize2,
-  Minimize2,
 } from 'lucide-react';
 import type { CanvasPage, ToolType, BackgroundType, Stroke, Point } from '../types';
 import {
+  SHEET_WIDTH,
+  SHEET_HEIGHT,
   drawPaperBackground,
   renderStroke,
   hitTestStroke,
@@ -58,7 +58,6 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
   totalPages,
   onUpdatePage,
   onAddPage,
-  onDeletePage,
   onSwitchPage,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -80,15 +79,9 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
 
   // Zoom state
   const [zoomLevel, setZoomLevel] = useState<number>(1);
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   // Modal confirmations
   const [showClearConfirm, setShowClearConfirm] = useState<boolean>(false);
-  const [showDeletePageConfirm, setShowDeletePageConfirm] = useState<boolean>(false);
-
-  // Digital notebook sheet dimensions (standard 3:4 aspect ratio ~900x1200)
-  const SHEET_WIDTH = 900;
-  const SHEET_HEIGHT = 1200;
 
   // Redraw canvas content
   const redrawCanvas = useCallback(() => {
@@ -133,24 +126,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
       window.removeEventListener('resize', handleScreenResize);
       window.removeEventListener('orientationchange', handleScreenResize);
     };
-  }, [SHEET_WIDTH]);
-
-  // Fullscreen change listener
-  useEffect(() => {
-    const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
-
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-      document.exitFullscreen().catch(() => {});
-    }
-  };
 
   // Initialize and resize canvas with DPI scaling
   useEffect(() => {
