@@ -69,14 +69,27 @@ export function createDefaultNote(folderId = 'general'): Note {
   };
 }
 
-// Folders every new user starts with
-function getStarterFolders(): Folder[] {
-  const now = Date.now();
-  return [
-    { id: 'math', name: 'Math & Physics', color: '#2563eb', createdAt: now - 3600000 * 24 },
-    { id: 'biology', name: 'Biology 101', color: '#16a34a', createdAt: now - 3600000 * 12 },
-    { id: 'general', name: 'General & Ideas', color: '#7c3aed', createdAt: now - 3600000 * 6 },
-  ];
+// What an empty notebook starts with
+function createStarterFolder(): Folder {
+  return { id: 'my-notes', name: 'My Notes', color: '#2563eb', createdAt: Date.now() };
+}
+
+function createStarterNote(folderId: string): Note {
+  return { ...createDefaultNote(folderId), title: 'My first note' };
+}
+
+// Folders that earlier versions created on every device
+const OLD_STARTER_FOLDERS: Record<string, string> = {
+  math: 'Math & Physics',
+  biology: 'Biology 101',
+  general: 'General & Ideas',
+};
+
+// Notes in the 'general' folder count as unfiled, so it can always go. The
+// others stay on devices where they hold notes.
+function isUnusedOldFolder(folder: Folder, notes: Note[]): boolean {
+  if (OLD_STARTER_FOLDERS[folder.id] !== folder.name) return false;
+  return folder.id === 'general' || !notes.some((n) => n.folderId === folder.id);
 }
 
 // Earlier versions saved two sample notes on every device. These are their
@@ -102,41 +115,54 @@ function isUntouchedSampleNote(note: Note): boolean {
 
 // Storage operations
 export const storage = {
-  async getAllNotes(): Promise<Note[]> {
+  // Load the notebook, dropping unused content from earlier versions and
+  // filling it when empty. One transaction, so parallel loads can't duplicate it.
+  async loadNotebook(): Promise<{ notes: Note[]; folders: Folder[] }> {
     try {
       const db = await getDB();
-      return new Promise((resolve) => {
-        const tx = db.transaction('notes', 'readonly');
-        const store = tx.objectStore('notes');
-        const request = store.getAll();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(['notes', 'folders'], 'readwrite');
+        const noteStore = tx.objectStore('notes');
+        const folderStore = tx.objectStore('folders');
+        const notesRequest = noteStore.getAll();
+        const foldersRequest = folderStore.getAll();
+        let notes: Note[] = [];
+        let folders: Folder[] = [];
 
-        request.onsuccess = () => {
-          const savedNotes: Note[] = request.result || [];
-          const notes = savedNotes.filter((n) => !isUntouchedSampleNote(n));
-          if (notes.length < savedNotes.length) {
-            const noteStore = db.transaction('notes', 'readwrite').objectStore('notes');
-            savedNotes.filter(isUntouchedSampleNote).forEach((n) => noteStore.delete(n.id));
+        // Requests finish in order, so the notes are ready here too
+        foldersRequest.onsuccess = () => {
+          const savedNotes: Note[] = notesRequest.result;
+          const savedFolders: Folder[] = foldersRequest.result;
+
+          notes = savedNotes.filter((n) => !isUntouchedSampleNote(n));
+          folders = savedFolders.filter((f) => !isUnusedOldFolder(f, notes));
+          savedNotes.filter((n) => !notes.includes(n)).forEach((n) => noteStore.delete(n.id));
+          savedFolders.filter((f) => !folders.includes(f)).forEach((f) => folderStore.delete(f.id));
+
+          if (folders.length === 0) {
+            folders = [createStarterFolder()];
+            folderStore.put(folders[0]);
           }
-          if (savedNotes.length === 0) {
-            // First time initialization
-            const folderStore = db.transaction('folders', 'readwrite').objectStore('folders');
-            getStarterFolders().forEach((f) => folderStore.put(f));
+          if (notes.length === 0) {
+            notes = [createStarterNote(folders[0].id)];
+            noteStore.put(notes[0]);
           }
+
           // Sort by pinned first, then updatedAt descending
           notes.sort((a, b) => {
             if (a.pinned && !b.pinned) return -1;
             if (!a.pinned && b.pinned) return 1;
             return b.updatedAt - a.updatedAt;
           });
-          resolve(notes);
         };
 
-        request.onerror = () => {
-          resolve([]);
-        };
+        tx.oncomplete = () => resolve({ notes, folders });
+        tx.onabort = () => reject(tx.error);
       });
-    } catch {
-      return [];
+    } catch (e) {
+      console.warn('Could not load the notebook from IndexedDB:', e);
+      const folder = createStarterFolder();
+      return { notes: [createStarterNote(folder.id)], folders: [folder] };
     }
   },
 
@@ -167,32 +193,6 @@ export const storage = {
       });
     } catch (e) {
       console.warn('Could not delete note from IndexedDB:', e);
-    }
-  },
-
-  async getAllFolders(): Promise<Folder[]> {
-    try {
-      const db = await getDB();
-      return new Promise((resolve) => {
-        const tx = db.transaction('folders', 'readonly');
-        const store = tx.objectStore('folders');
-        const request = store.getAll();
-
-        request.onsuccess = () => {
-          const folders: Folder[] = request.result || [];
-          if (folders.length === 0) {
-            resolve(getStarterFolders());
-          } else {
-            resolve(folders);
-          }
-        };
-
-        request.onerror = () => {
-          resolve(getStarterFolders());
-        };
-      });
-    } catch {
-      return getStarterFolders();
     }
   },
 
