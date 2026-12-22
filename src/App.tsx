@@ -55,10 +55,7 @@ export function App() {
   useEffect(() => {
     async function initData() {
       try {
-        const [loadedNotes, loadedFolders] = await Promise.all([
-          storage.getAllNotes(),
-          storage.getAllFolders(),
-        ]);
+        const { notes: loadedNotes, folders: loadedFolders } = await storage.loadNotebook();
 
         setNotes(loadedNotes);
         setFolders(loadedFolders);
