@@ -79,6 +79,27 @@ function getStarterFolders(): Folder[] {
   ];
 }
 
+// Earlier versions saved two sample notes on every device. These are their
+// fingerprints, used to remove them only where nobody wrote or drew in them.
+const OLD_SAMPLE_NOTES: Record<string, number> = {
+  note_math_intro: 817039686,
+  note_bio_intro: 627638654,
+};
+
+function isUntouchedSampleNote(note: Note): boolean {
+  if (!(note.id in OLD_SAMPLE_NOTES)) return false;
+  const text = JSON.stringify([
+    note.title,
+    note.content,
+    note.pages.flatMap((page) => page.strokes.map((stroke) => stroke.id)),
+  ]);
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) {
+    hash = (Math.imul(hash, 31) + text.charCodeAt(i)) | 0;
+  }
+  return hash === OLD_SAMPLE_NOTES[note.id];
+}
+
 // Storage operations
 export const storage = {
   async getAllNotes(): Promise<Note[]> {
@@ -90,8 +111,13 @@ export const storage = {
         const request = store.getAll();
 
         request.onsuccess = () => {
-          const notes: Note[] = request.result || [];
-          if (notes.length === 0) {
+          const savedNotes: Note[] = request.result || [];
+          const notes = savedNotes.filter((n) => !isUntouchedSampleNote(n));
+          if (notes.length < savedNotes.length) {
+            const noteStore = db.transaction('notes', 'readwrite').objectStore('notes');
+            savedNotes.filter(isUntouchedSampleNote).forEach((n) => noteStore.delete(n.id));
+          }
+          if (savedNotes.length === 0) {
             // First time initialization
             const folderStore = db.transaction('folders', 'readwrite').objectStore('folders');
             getStarterFolders().forEach((f) => folderStore.put(f));
