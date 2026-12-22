@@ -1,10 +1,10 @@
 {
-  "id": "/notes-and-draw/",
+  "id": "/",
   "name": "Notes & Draw",
   "short_name": "Notes",
   "description": "Clean, modern, lightweight notes and digital handwriting drawing notebook for Android and web.",
-  "start_url": "/notes-and-draw/",
-  "scope": "/notes-and-draw/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "orientation": "any",
@@ -14,31 +14,31 @@
   "categories": ["productivity", "education", "utilities"],
   "icons": [
     {
-      "src": "/notes-and-draw/pwa-192x192.png",
+      "src": "/pwa-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/notes-and-draw/pwa-192x192.png",
+      "src": "/pwa-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/notes-and-draw/pwa-512x512.png",
+      "src": "/pwa-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/notes-and-draw/pwa-512x512-maskable.png",
+      "src": "/pwa-512x512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/notes-and-draw/apple-touch-icon.png",
+      "src": "/apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png"
     }
@@ -48,8 +48,8 @@
       "name": "New Note",
       "short_name": "New",
       "description": "Create a new note or digital drawing",
-      "url": "/notes-and-draw/?action=new",
-      "icons": [{ "src": "/notes-and-draw/pwa-192x192.png", "sizes": "192x192" }]
+      "url": "/?action=new",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
     }
   ]
 }

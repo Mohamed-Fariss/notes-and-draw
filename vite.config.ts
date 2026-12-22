@@ -3,10 +3,8 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vite.dev/config/
-const repoName = 'notes-and-draw';
-
 export default defineConfig({
-  base: `/${repoName}/`,
+  base: '/',
   plugins: [
     react(),
     VitePWA({
@@ -20,7 +18,7 @@ export default defineConfig({
         'apple-touch-icon.png',
       ],
       manifest: {
-        id: `/${repoName}/`,
+        id: '/',
         name: 'Notes & Draw',
         short_name: 'Notes',
         description: 'Clean, modern, lightweight notes and digital handwriting drawing notebook for Android and web.',
@@ -29,36 +27,36 @@ export default defineConfig({
         display: 'standalone',
         display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
         orientation: 'any',
-        scope: `/${repoName}/`,
-        start_url: `/${repoName}/`,
+        scope: '/',
+        start_url: '/',
         categories: ['productivity', 'education', 'utilities'],
         icons: [
           {
-            src: `/${repoName}/pwa-192x192.png`,
+            src: '/pwa-192x192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: `/${repoName}/pwa-192x192.png`,
+            src: '/pwa-192x192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'maskable',
           },
           {
-            src: `/${repoName}/pwa-512x512.png`,
+            src: '/pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: `/${repoName}/pwa-512x512-maskable.png`,
+            src: '/pwa-512x512-maskable.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
           },
           {
-            src: `/${repoName}/apple-touch-icon.png`,
+            src: '/apple-touch-icon.png',
             sizes: '180x180',
             type: 'image/png',
           },
@@ -68,8 +66,8 @@ export default defineConfig({
             name: 'New Note',
             short_name: 'New',
             description: 'Create a new note or digital drawing',
-            url: `/${repoName}/?action=new`,
-            icons: [{ src: `/${repoName}/pwa-192x192.png`, sizes: '192x192' }],
+            url: '/?action=new',
+            icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }],
           },
         ],
       },
