@@ -42,8 +42,6 @@ export const TextEditor: FC<TextEditorProps> = ({ content, onChange }) => {
     }, 10);
   };
 
-  const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
-
   return (
     <div className="clean-text-editor">
       {/* Seamless Writing Area matching reference image */}
@@ -53,6 +51,8 @@ export const TextEditor: FC<TextEditorProps> = ({ content, onChange }) => {
         value={content}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Start typing..."
+        aria-label="Note text"
+        dir="auto"
         spellCheck="true"
       />
 
@@ -108,11 +108,6 @@ export const TextEditor: FC<TextEditorProps> = ({ content, onChange }) => {
         >
           <Code size={15} />
         </button>
-        {wordCount > 0 && (
-          <span className="text-stats-counter">
-            {wordCount} {wordCount === 1 ? 'word' : 'words'}
-          </span>
-        )}
       </div>
     </div>
   );

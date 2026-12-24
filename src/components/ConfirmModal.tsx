@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
+import { Modal } from './Modal';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -25,8 +26,8 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onCancel} role="dialog" aria-modal="true">
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+    <Modal label={title} onClose={onCancel}>
+      <div className="modal-card">
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {isDanger && <AlertTriangle size={20} color="#f43f5e" />}
@@ -40,7 +41,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
           <p>{message}</p>
         </div>
         <div className="modal-footer">
-          <button className="btn-secondary" onClick={onCancel}>
+          <button className="btn-secondary" onClick={onCancel} data-autofocus>
             {cancelText}
           </button>
           <button
@@ -54,6 +55,6 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

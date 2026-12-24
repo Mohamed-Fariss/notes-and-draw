@@ -9,6 +9,7 @@ import {
   PlusSquare,
   CheckCircle2,
 } from 'lucide-react';
+import { Modal } from './Modal';
 
 interface InstallModalProps {
   isOpen: boolean;
@@ -28,10 +29,9 @@ export const InstallModal: FC<InstallModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
+    <Modal label="Install Notes & Draw" onClose={onClose}>
       <div
         className="modal-card"
-        onClick={(e) => e.stopPropagation()}
         style={{ maxWidth: 480 }}
       >
         {/* Header */}
@@ -295,6 +295,6 @@ export const InstallModal: FC<InstallModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

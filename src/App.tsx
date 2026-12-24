@@ -25,6 +25,33 @@ export function App() {
   );
   const [mobileView, setMobileView] = useState<'list' | 'editor'>('list');
 
+  // On phones the editor gets its own history entry, so the system back button
+  // returns to the list instead of leaving the app
+  const openEditor = () => {
+    if (isMobileScreen && window.history.state?.view !== 'editor') {
+      window.history.pushState({ view: 'editor' }, '');
+    }
+    setMobileView('editor');
+  };
+
+  const closeEditor = () => {
+    if (window.history.state?.view === 'editor') {
+      window.history.back();
+    } else {
+      setMobileView('list');
+    }
+  };
+
+  useEffect(() => {
+    // After a reload the app starts on the list
+    window.history.replaceState(null, '');
+    const handlePopState = (e: PopStateEvent) => {
+      setMobileView(e.state?.view === 'editor' ? 'editor' : 'list');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   const { canInstall, isStandalone, isOnline, triggerInstall } = usePWA();
 
   const saveTimerRef = useRef<number | null>(null);
@@ -157,7 +184,7 @@ export function App() {
     await storage.saveNote(newNote);
 
     // Switch view to editor on mobile
-    setMobileView('editor');
+    openEditor();
   };
 
   // Delete Note
@@ -179,7 +206,7 @@ export function App() {
         await storage.saveNote(freshNote);
       }
       if (isMobileScreen) {
-        setMobileView('list');
+        closeEditor();
       }
     }
   };
@@ -259,7 +286,7 @@ export function App() {
           activeNoteId={activeNoteId}
           onSelectNote={(id) => {
             setActiveNoteId(id);
-            setMobileView('editor');
+            openEditor();
           }}
           onCreateNote={handleCreateNote}
           onDeleteNote={handleDeleteNote}
@@ -286,7 +313,7 @@ export function App() {
             onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
             onUpdateNote={handleUpdateNote}
             onDeleteNote={() => handleDeleteNote(activeNote.id)}
-            onBackToList={() => setMobileView('list')}
+            onBackToList={closeEditor}
             isSaving={isSaving}
             isOnline={isOnline}
             isStandalone={isStandalone}

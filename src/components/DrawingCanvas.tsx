@@ -111,7 +111,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
         const availableW = containerRef.current.clientWidth;
         if (availableW < 940) {
           // On mobile screens, fit paper width smoothly with comfortable margin
-          const optimalZoom = Math.min(1, Math.max(0.32, (availableW - 24) / SHEET_WIDTH));
+          const optimalZoom = Math.min(1, Math.max(0.32, (availableW - 32) / SHEET_WIDTH));
           setZoomLevel(Number(optimalZoom.toFixed(2)));
         } else {
           setZoomLevel(1);
@@ -119,13 +119,11 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
       }
     };
 
+    // Watch the container itself: its width also changes when the sidebar appears
     handleScreenResize();
-    window.addEventListener('resize', handleScreenResize);
-    window.addEventListener('orientationchange', handleScreenResize);
-    return () => {
-      window.removeEventListener('resize', handleScreenResize);
-      window.removeEventListener('orientationchange', handleScreenResize);
-    };
+    const observer = new ResizeObserver(handleScreenResize);
+    if (containerRef.current) observer.observe(containerRef.current);
+    return () => observer.disconnect();
   }, []);
 
   // Initialize and resize canvas with DPI scaling
@@ -165,6 +163,16 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [page.strokes, redoStack]);
+
+  // Escape closes the open popover
+  useEffect(() => {
+    if (activePopover === 'none') return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActivePopover('none');
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activePopover]);
 
   // Extract pointer coordinates relative to sheet
   const getCanvasCoordinates = (e: React.PointerEvent<HTMLCanvasElement>): Point => {
@@ -333,19 +341,21 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
       <div className="canvas-viewport">
         <div
           className="canvas-sheet-container"
-          style={{
-            transform: `scale(${zoomLevel})`,
-            transformOrigin: 'top center',
-          }}
+          style={{ width: SHEET_WIDTH * zoomLevel, height: SHEET_HEIGHT * zoomLevel }}
         >
           <canvas
             ref={canvasRef}
             className="drawing-canvas-element"
+            aria-label={`Drawing page ${pageIndex + 1}`}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            style={{ touchAction: 'none' }}
+            style={{
+              touchAction: 'none',
+              transform: `scale(${zoomLevel})`,
+              transformOrigin: 'top left',
+            }}
           />
         </div>
       </div>
@@ -375,6 +385,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
               <label className="custom-color-bubble" title="Custom color">
                 <input
                   type="color"
+                  aria-label="Custom color"
                   value={activeColor}
                   onChange={(e) => setActiveColor(e.target.value)}
                 />
@@ -470,6 +481,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
           {/* Pen Tool */}
           <button
             className={`pill-btn ${activeTool === 'pen' ? 'active' : ''}`}
+            aria-pressed={activeTool === 'pen'}
             onClick={() => {
               setActiveTool('pen');
               setActivePopover('none');
@@ -482,6 +494,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
           {/* Highlighter Tool */}
           <button
             className={`pill-btn ${activeTool === 'highlighter' ? 'active' : ''}`}
+            aria-pressed={activeTool === 'highlighter'}
             onClick={() => {
               setActiveTool('highlighter');
               if (activeColor === '#0f172a') setActiveColor('#fef08a');
@@ -495,6 +508,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
           {/* Eraser Tool */}
           <button
             className={`pill-btn ${activeTool === 'eraser' ? 'active' : ''}`}
+            aria-pressed={activeTool === 'eraser'}
             onClick={() => {
               setActiveTool('eraser');
               setActivePopover('none');
@@ -509,6 +523,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
           {/* Color Picker Swatch */}
           <button
             className={`pill-btn color-trigger ${activePopover === 'color' ? 'active' : ''}`}
+            aria-expanded={activePopover === 'color'}
             onClick={() => togglePopover('color')}
             title="Color Palette"
           >
@@ -521,6 +536,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
           {/* Stroke Width Selector */}
           <button
             className={`pill-btn size-trigger ${activePopover === 'size' ? 'active' : ''}`}
+            aria-expanded={activePopover === 'size'}
             onClick={() => togglePopover('size')}
             title="Stroke Thickness"
           >
@@ -536,6 +552,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
           {/* Paper Background Selector */}
           <button
             className={`pill-btn ${activePopover === 'background' ? 'active' : ''}`}
+            aria-expanded={activePopover === 'background'}
             onClick={() => togglePopover('background')}
             title="Paper Background"
           >
@@ -569,6 +586,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
           {/* Pages Pill Button */}
           <button
             className={`pill-btn ${activePopover === 'pages' ? 'active' : ''}`}
+            aria-expanded={activePopover === 'pages'}
             onClick={() => togglePopover('pages')}
             title={`Pages (${pageIndex + 1}/${totalPages})`}
             style={{ fontSize: '0.74rem', fontWeight: 600, padding: '0 6px' }}
