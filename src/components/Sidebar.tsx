@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import {
   Plus,
   Search,
@@ -8,6 +9,8 @@ import {
   FolderPlus,
   Download,
   Pin,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import type { Note, Folder } from '../types';
 
@@ -29,6 +32,8 @@ interface SidebarProps {
   canInstallPrompt?: boolean;
   onOpenInstallModal?: () => void;
   isMobileScreen?: boolean;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -42,6 +47,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenFolderModal,
   isStandalone = false,
   onOpenInstallModal,
+  theme,
+  onToggleTheme,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -98,10 +105,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Header matching reference image: "Notebook" and "+ New" */}
       <div className="sidebar-header">
         <h1 className="sidebar-title">Notebook</h1>
-        <button className="btn-new-note" onClick={onCreateNote} title="Create note">
-          <Plus size={16} strokeWidth={2.5} />
-          <span>New</span>
-        </button>
+        <div className="sidebar-header-actions">
+          <button
+            className="btn-icon-action"
+            onClick={onToggleTheme}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <button className="btn-new-note" onClick={onCreateNote} title="Create note">
+            <Plus size={16} strokeWidth={2.5} />
+            <span>New</span>
+          </button>
+        </div>
       </div>
 
       {/* Search Input Box */}
@@ -181,7 +197,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div className="nav-item-left">
                   <span
                     className="folder-color-dot"
-                    style={{ backgroundColor: folder.color || '#2563eb' }}
+                    style={{ '--folder-color': folder.color || '#2563eb' } as CSSProperties}
                   />
                   <span className="folder-name-text" dir="auto">{folder.name}</span>
                 </div>
@@ -213,7 +229,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="note-card-header">
                   <span className="note-card-title" dir="auto">{note.title || 'Untitled'}</span>
                   {note.pinned && (
-                    <Pin size={13} className="note-card-pin" fill="#2563eb" color="#2563eb" />
+                    <Pin size={13} className="note-card-pin" fill="var(--primary)" color="var(--primary)" />
                   )}
                 </span>
                 <span className="note-card-snippet" dir="auto">{getSnippet(note)}</span>

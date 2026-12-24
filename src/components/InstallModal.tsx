@@ -111,7 +111,7 @@ export const InstallModal: FC<InstallModalProps> = ({
                     fontWeight: 500,
                   }}
                 >
-                  <WifiOff size={16} color="#2563eb" />
+                  <WifiOff size={16} color="var(--primary)" />
                   <span>100% Offline Ready</span>
                 </div>
                 <div
@@ -181,7 +181,7 @@ export const InstallModal: FC<InstallModalProps> = ({
                     gap: 6,
                   }}
                 >
-                  <Smartphone size={15} color="#2563eb" />
+                  <Smartphone size={15} color="var(--primary)" />
                   <span>How to install on Android Chrome:</span>
                 </h4>
 

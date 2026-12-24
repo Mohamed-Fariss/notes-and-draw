@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import {
   FileText,
   Folder as FolderIcon,
@@ -17,7 +18,6 @@ import { createDefaultPage } from '../services/db';
 import { exportService } from '../services/export';
 import { DrawingCanvas } from './DrawingCanvas';
 import { TextEditor } from './TextEditor';
-import { ConfirmModal } from './ConfirmModal';
 
 interface NoteEditorProps {
   note: Note;
@@ -46,7 +46,6 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
 }) => {
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showFolderDropdown, setShowFolderDropdown] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   // Escape closes the open menu
   const isMenuOpen = showExportMenu || showFolderDropdown;
@@ -236,7 +235,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
               <FolderIcon
                 size={17}
                 className="folder-pill-icon"
-                color={currentFolder?.color || '#64748b'}
+                style={{ '--folder-color': currentFolder?.color || '#64748b' } as CSSProperties}
               />
               <span dir="auto">{folderDisplayName}</span>
               <ChevronDown size={14} className="chevron-icon" />
@@ -261,7 +260,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
                   >
                     <span
                       className="folder-color-dot"
-                      style={{ backgroundColor: f.color || '#2563eb' }}
+                      style={{ '--folder-color': f.color || '#2563eb' } as CSSProperties}
                     />
                     <span dir="auto">{f.name}</span>
                   </button>
@@ -278,8 +277,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
           >
             <Pin
               size={17}
-              fill={note.pinned ? '#2563eb' : 'none'}
-              color={note.pinned ? '#2563eb' : '#64748b'}
+              fill={note.pinned ? 'var(--primary)' : 'none'}
             />
           </button>
 
@@ -294,7 +292,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
               title="Export note"
               aria-expanded={showExportMenu}
             >
-              <Download size={17} color="#64748b" />
+              <Download size={17} />
             </button>
 
             {showExportMenu && (
@@ -353,10 +351,10 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
           {/* Delete note button */}
           <button
             className="btn-icon-action btn-trash"
-            onClick={() => setShowDeleteConfirm(true)}
+            onClick={onDeleteNote}
             title="Delete note"
           >
-            <Trash2 size={17} color="#64748b" />
+            <Trash2 size={17} />
           </button>
         </div>
       </header>
@@ -409,17 +407,6 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
           </div>
         )}
       </div>
-
-      {/* Delete Confirmation Modal */}
-      <ConfirmModal
-        isOpen={showDeleteConfirm}
-        title="Delete Note"
-        message="Are you sure you want to delete this note? This action cannot be undone."
-        confirmText="Delete Note"
-        isDanger={true}
-        onConfirm={onDeleteNote}
-        onCancel={() => setShowDeleteConfirm(false)}
-      />
     </main>
   );
 };

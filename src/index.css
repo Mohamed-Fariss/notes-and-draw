@@ -13,12 +13,16 @@
   --bg-card: #ffffff;
   --bg-input: #ffffff;
   --bg-pill: #f1f5f9;
+  --bg-hover: #f1f5f9;
+  --bg-tab-active: #ffffff;
+  --bg-toolbar: rgba(255, 255, 255, 0.95);
 
   --border-subtle: #e2e8f0;
   --border-medium: #cbd5e1;
   --border-active: #93c5fd;
 
-  --primary: #2563eb;
+  --primary: #2563eb; /* text, icons and outlines */
+  --primary-fill: #2563eb; /* behind white text */
   --primary-hover: #1d4ed8;
   --primary-light: #eff6ff;
 
@@ -27,6 +31,11 @@
   --text-muted: #475569;
   --text-subtle: #64748b;
   --text-inverse: #ffffff;
+
+  --danger: #dc2626;
+  --danger-light: #fef2f2;
+  --ring-swatch: rgba(0, 0, 0, 0.15);
+  --folder-strength: 100%;
 
   --radius-xs: 4px;
   --radius-sm: 8px;
@@ -41,6 +50,42 @@
 
   --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Dark theme. Only on screen, so printed notes stay dark on white. The drawing
+   paper also stays white, because ink colors are chosen for it. */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --bg-app: #0b1220;
+    --bg-sidebar: #131c2e;
+    --bg-card: #131c2e;
+    --bg-input: #0b1220;
+    --bg-pill: #0b1220;
+    --bg-hover: #1e293b;
+    --bg-tab-active: #2a3850;
+    --bg-toolbar: rgba(19, 28, 46, 0.95);
+
+    --border-subtle: #2a3850;
+    --border-medium: #475569;
+    --border-active: #3b82f6;
+
+    --primary: #60a5fa;
+    --primary-light: #1b2f52;
+
+    --text-main: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-subtle: #94a3b8;
+
+    --danger: #f87171;
+    --danger-light: #3b1a24;
+    --ring-swatch: rgba(255, 255, 255, 0.45);
+    --folder-strength: 65%;
+
+    --shadow-floating: 0 10px 25px -4px rgba(0, 0, 0, 0.5);
+    --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.6);
+  }
 }
 
 /* Base Reset */
@@ -91,11 +136,11 @@ input, textarea, select {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--border-medium);
   border-radius: var(--radius-full);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--text-subtle);
 }
 
 /* ========================================================
@@ -141,12 +186,18 @@ input, textarea, select {
   color: var(--text-main);
 }
 
+.sidebar-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .btn-new-note {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 7px 15px;
-  background: var(--primary);
+  background: var(--primary-fill);
   color: #ffffff;
   font-size: 0.88rem;
   font-weight: 600;
@@ -234,7 +285,7 @@ input, textarea, select {
 }
 
 .sidebar-nav-item:hover {
-  background: #f8fafc;
+  background: var(--bg-hover);
   color: var(--text-main);
 }
 
@@ -292,7 +343,7 @@ input, textarea, select {
 
 .btn-add-folder:hover {
   color: var(--text-main);
-  background: #f1f5f9;
+  background: var(--bg-hover);
 }
 
 .custom-folders-list {
@@ -310,6 +361,8 @@ input, textarea, select {
   height: 8px;
   border-radius: 50%;
   display: inline-block;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--folder-color) var(--folder-strength), white);
 }
 
 .folder-name-text {
@@ -357,6 +410,7 @@ input, textarea, select {
 .note-card-header {
   display: flex;
   align-items: center;
+  gap: 8px;
   justify-content: space-between;
 }
 
@@ -416,7 +470,7 @@ input, textarea, select {
 .btn-install-card {
   width: 100%;
   height: 38px;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   display: flex;
@@ -431,7 +485,7 @@ input, textarea, select {
 }
 
 .btn-install-card:hover {
-  background: #f8fafc;
+  background: var(--bg-hover);
   border-color: var(--border-medium);
 }
 
@@ -450,7 +504,7 @@ input, textarea, select {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  background: var(--bg-card);
   position: relative;
   overflow: hidden;
 }
@@ -471,7 +525,7 @@ input, textarea, select {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--border-subtle);
-  background: #ffffff;
+  background: var(--bg-card);
   z-index: 30;
 }
 
@@ -525,7 +579,7 @@ input, textarea, select {
 }
 
 .segmented-tab.active {
-  background: #ffffff;
+  background: var(--bg-tab-active);
   color: var(--text-main);
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -554,7 +608,7 @@ input, textarea, select {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   font-size: 0.84rem;
@@ -564,12 +618,13 @@ input, textarea, select {
 }
 
 .btn-folder-pill:hover {
-  background: #f8fafc;
+  background: var(--bg-hover);
   border-color: var(--border-medium);
 }
 
 .folder-pill-icon {
   display: none;
+  color: color-mix(in srgb, var(--folder-color) var(--folder-strength), white);
 }
 
 .btn-folder-pill .chevron-icon {
@@ -581,7 +636,7 @@ input, textarea, select {
   top: calc(100% + 6px);
   right: 0;
   width: 190px;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
@@ -605,7 +660,7 @@ input, textarea, select {
 }
 
 .folder-menu-item:hover {
-  background: #f1f5f9;
+  background: var(--bg-hover);
 }
 
 .folder-menu-item.active {
@@ -626,7 +681,7 @@ input, textarea, select {
 }
 
 .btn-icon-action:hover {
-  background: #f1f5f9;
+  background: var(--bg-hover);
   color: var(--text-main);
 }
 
@@ -635,8 +690,8 @@ input, textarea, select {
 }
 
 .btn-icon-action.btn-trash:hover {
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--danger-light);
+  color: var(--danger);
 }
 
 /* Export Dropdown Menu */
@@ -649,7 +704,7 @@ input, textarea, select {
   top: calc(100% + 6px);
   right: 0;
   width: 210px;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
@@ -673,7 +728,7 @@ input, textarea, select {
 }
 
 .export-menu-item:hover {
-  background: #f1f5f9;
+  background: var(--bg-hover);
 }
 
 /* ========================================================
@@ -684,7 +739,7 @@ input, textarea, select {
   height: calc(100% - 56px);
   position: relative;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--bg-card);
 }
 
 /* Text Document View matching reference image */
@@ -741,7 +796,7 @@ input, textarea, select {
   min-height: 55vh;
   font-size: 1.05rem;
   line-height: 1.7;
-  color: #1e293b;
+  color: var(--text-main);
   border: none;
   outline: none;
   resize: none;
@@ -763,7 +818,7 @@ input, textarea, select {
   right: 0;
   width: fit-content;
   margin: 0 auto;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--bg-toolbar);
   backdrop-filter: blur(16px);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-full);
@@ -787,7 +842,7 @@ input, textarea, select {
 }
 
 .btn-format-tool:hover {
-  background: #f1f5f9;
+  background: var(--bg-hover);
   color: var(--text-main);
 }
 
@@ -813,7 +868,7 @@ input, textarea, select {
   height: 100%;
   position: relative;
   overflow: hidden;
-  background: #f8fafc;
+  background: var(--bg-app);
   display: flex;
   flex-direction: column;
 }
@@ -863,7 +918,7 @@ input, textarea, select {
   align-items: center;
   gap: 3px;
   padding: 5px 8px;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--bg-toolbar);
   backdrop-filter: blur(16px);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-full);
@@ -882,7 +937,7 @@ input, textarea, select {
 }
 
 .pill-btn:hover {
-  background: #f1f5f9;
+  background: var(--bg-hover);
   color: var(--text-main);
 }
 
@@ -892,8 +947,8 @@ input, textarea, select {
 }
 
 .pill-btn.danger-hover:hover {
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--danger-light);
+  color: var(--danger);
 }
 
 .pill-btn:disabled {
@@ -912,7 +967,7 @@ input, textarea, select {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 0 0 1.5px var(--ring-swatch);
 }
 
 .stroke-dot-indicator {
@@ -924,7 +979,7 @@ input, textarea, select {
 .toolbar-popover {
   position: absolute;
   bottom: calc(100% + 12px);
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
@@ -961,7 +1016,7 @@ input, textarea, select {
   border-radius: 50%;
   cursor: pointer;
   transition: transform 0.1s;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0 0 1px var(--ring-swatch);
 }
 
 .color-bubble:hover {
@@ -969,7 +1024,7 @@ input, textarea, select {
 }
 
 .color-bubble.active {
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--primary);
+  box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--primary);
 }
 
 .custom-color-bubble {
@@ -1013,7 +1068,7 @@ input, textarea, select {
 }
 
 .size-option-btn:hover {
-  background: #f1f5f9;
+  background: var(--bg-hover);
 }
 
 .size-option-btn.active {
@@ -1047,7 +1102,7 @@ input, textarea, select {
 }
 
 .bg-option-btn:hover {
-  background: #f1f5f9;
+  background: var(--bg-hover);
 }
 
 .bg-option-btn.active {
@@ -1099,13 +1154,67 @@ input, textarea, select {
   flex: 1;
   height: 32px;
   border-radius: var(--radius-xs);
-  background: var(--primary);
+  background: var(--primary-fill);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.82rem;
   font-weight: 600;
+}
+
+/* ========================================================
+   Undo message after deleting a note
+   ======================================================== */
+.toast-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 150;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.desktop-mode .toast-region {
+  left: 320px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 4px 4px 16px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  color: #f8fafc;
+  font-size: 0.88rem;
+  pointer-events: auto;
+  animation: popoverFadeIn 0.15s ease-out;
+}
+
+.toast-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast-undo {
+  min-width: 64px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  color: #93c5fd;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.toast-undo:hover {
+  background: #334155;
 }
 
 /* ========================================================
@@ -1139,7 +1248,7 @@ input, textarea, select {
   width: 100%;
   max-width: 440px;
   max-height: 100%;
-  background: #ffffff;
+  background: var(--bg-card);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-popover);
   overflow: hidden auto;
@@ -1176,7 +1285,7 @@ input, textarea, select {
 }
 
 .modal-close-btn:hover {
-  background: #f1f5f9;
+  background: var(--bg-hover);
   color: var(--text-main);
 }
 
@@ -1190,7 +1299,7 @@ input, textarea, select {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  background: #f8fafc;
+  background: var(--bg-app);
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -1230,7 +1339,7 @@ input, textarea, select {
 
 .btn-primary {
   padding: 8px 18px;
-  background: var(--primary);
+  background: var(--primary-fill);
   color: #ffffff;
   border-radius: var(--radius-sm);
   font-size: 0.88rem;
@@ -1244,7 +1353,7 @@ input, textarea, select {
 
 .btn-secondary {
   padding: 8px 16px;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
   border-radius: var(--radius-sm);
@@ -1254,7 +1363,7 @@ input, textarea, select {
 }
 
 .btn-secondary:hover {
-  background: #f1f5f9;
+  background: var(--bg-hover);
 }
 
 .btn-danger {
@@ -1392,6 +1501,10 @@ input, textarea, select {
     display: none;
   }
 
+  .toast-region {
+    bottom: calc(124px + env(safe-area-inset-bottom));
+  }
+
   .canvas-viewport {
     padding-bottom: 140px;
   }
@@ -1484,4 +1597,8 @@ input, textarea, select {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.note-card-pin {
+  flex-shrink: 0;
 }
