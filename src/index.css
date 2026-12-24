@@ -23,8 +23,9 @@
   --primary-light: #eff6ff;
 
   --text-main: #0f172a;
-  --text-muted: #64748b;
-  --text-subtle: #94a3b8;
+  /* Both keep at least 4.5:1 contrast on the app's light backgrounds */
+  --text-muted: #475569;
+  --text-subtle: #64748b;
   --text-inverse: #ffffff;
 
   --radius-xs: 4px;
@@ -66,15 +67,19 @@ button {
   border: none;
   background: none;
   cursor: pointer;
-  outline: none;
   touch-action: manipulation;
 }
 
 input, textarea, select {
   font-family: inherit;
   border: none;
-  outline: none;
   background: transparent;
+}
+
+/* Keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* Custom Scrollbars */
@@ -98,8 +103,9 @@ input, textarea, select {
    ======================================================== */
 .app-container {
   display: flex;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   position: relative;
   overflow: hidden;
   background: var(--bg-app);
@@ -324,6 +330,9 @@ input, textarea, select {
 }
 
 .note-card {
+  width: 100%;
+  flex-shrink: 0;
+  text-align: start;
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -352,6 +361,7 @@ input, textarea, select {
 }
 
 .note-card-title {
+  flex: 1;
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-main);
@@ -558,6 +568,10 @@ input, textarea, select {
   border-color: var(--border-medium);
 }
 
+.folder-pill-icon {
+  display: none;
+}
+
 .btn-folder-pill .chevron-icon {
   color: var(--text-muted);
 }
@@ -734,18 +748,21 @@ input, textarea, select {
   background: transparent;
   font-family: inherit;
   padding-bottom: 80px;
+  unicode-bidi: plaintext; /* each paragraph follows its own language's direction */
 }
 
 .document-body-textarea::placeholder {
-  color: #94a3b8;
+  color: var(--text-subtle);
 }
 
 /* Subtle Floating Formatting Toolbar */
 .text-floating-toolbar {
   position: fixed;
   bottom: max(18px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin: 0 auto;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(16px);
   border: 1px solid var(--border-subtle);
@@ -781,13 +798,6 @@ input, textarea, select {
   margin: 0 4px;
 }
 
-.text-stats-counter {
-  font-size: 0.72rem;
-  color: var(--text-subtle);
-  margin-left: 8px;
-  white-space: nowrap;
-}
-
 /* ========================================================
    Drawing Canvas View (Matching Reference Image)
    ======================================================== */
@@ -811,13 +821,11 @@ input, textarea, select {
 .canvas-viewport {
   flex: 1;
   overflow: auto;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
   padding: 16px 12px 100px 12px;
 }
 
 .canvas-sheet-container {
+  margin: 0 auto;
   box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.05);
   background: #ffffff;
   border-radius: var(--radius-sm);
@@ -834,12 +842,20 @@ input, textarea, select {
 .canvas-floating-pill-container {
   position: fixed;
   bottom: max(16px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin: 0 auto;
   z-index: 50;
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+/* Center both toolbars on the editor, not on the whole window */
+.desktop-mode .text-floating-toolbar,
+.desktop-mode .canvas-floating-pill-container {
+  left: 320px;
 }
 
 .floating-pill-bar {
@@ -1098,6 +1114,12 @@ input, textarea, select {
 .modal-overlay {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  color: var(--text-main);
   background: rgba(15, 23, 42, 0.4);
   backdrop-filter: blur(4px);
   display: flex;
@@ -1116,10 +1138,11 @@ input, textarea, select {
 .modal-card {
   width: 100%;
   max-width: 440px;
+  max-height: 100%;
   background: #ffffff;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-popover);
-  overflow: hidden;
+  overflow: hidden auto;
   animation: modalScaleUp 0.15s ease-out;
 }
 
@@ -1171,6 +1194,40 @@ input, textarea, select {
   border-top: 1px solid var(--border-subtle);
 }
 
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.folder-name-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  background: var(--bg-app);
+}
+
+.folder-color-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The dot is drawn inside, so the button around it can be larger */
+.folder-color-option {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: currentColor content-box;
+  padding: 3px;
+}
+
+.folder-color-option[aria-pressed='true'] {
+  border-color: currentColor;
+}
+
 .btn-primary {
   padding: 8px 18px;
   background: var(--primary);
@@ -1217,57 +1274,73 @@ input, textarea, select {
 /* ========================================================
    Mobile Responsiveness (Android Phones & Small Screens)
    ======================================================== */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .app-container.mobile-mode {
     flex-direction: column;
   }
 
   .sidebar {
-    width: 100vw;
-    min-width: 100vw;
+    width: 100%;
+    min-width: 0;
     border-right: none;
   }
 
   .main-workspace {
-    width: 100vw;
+    width: 100%;
   }
 
-  /* Compact Mobile Topbar */
+  /* Every top bar action fits on one row, so labels give way to icons */
   .workspace-topbar {
-    padding: 0 12px;
-    height: 52px;
-    min-height: 52px;
+    position: relative;
+    padding: 0 4px;
   }
 
-  .topbar-left {
-    gap: 8px;
+  /* Open the menus from the screen edge, so they always fit */
+  .folder-dropdown-wrapper,
+  .export-dropdown-wrapper {
+    position: static;
+  }
+
+  .folder-dropdown-menu,
+  .export-dropdown-menu {
+    right: 8px;
+  }
+
+  .topbar-left,
+  .topbar-right {
+    gap: 0;
+  }
+
+  .btn-back-nav {
+    margin-right: 0;
   }
 
   .segmented-tab {
-    padding: 5px 10px;
-    font-size: 0.8rem;
-    gap: 4px;
+    justify-content: center;
+    padding: 0;
   }
 
-  .saved-status-text {
-    display: none; /* Hide saved text on narrow phone screens to give space */
+  .segmented-tab span,
+  .saved-status-text,
+  .btn-folder-pill span,
+  .btn-folder-pill .chevron-icon {
+    display: none;
   }
 
   .btn-folder-pill {
-    padding: 5px 8px;
-    font-size: 0.78rem;
-    max-width: 110px;
+    justify-content: center;
+    padding: 0;
+    border-color: transparent;
   }
 
-  .btn-folder-pill span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .folder-pill-icon {
+    display: block;
   }
 
-  .btn-icon-action {
-    width: 32px;
-    height: 32px;
+  .folder-dropdown-menu {
+    width: 220px;
+    max-height: 60vh;
+    overflow-y: auto;
   }
 
   /* Text Document View on Mobile */
@@ -1288,42 +1361,127 @@ input, textarea, select {
     padding-bottom: 90px;
   }
 
-  /* Floating Bottom Pill Toolbar on Mobile */
-  .canvas-floating-pill-container {
-    bottom: max(12px, env(safe-area-inset-bottom));
-    width: auto;
-    max-width: calc(100vw - 16px);
+  /* iOS zooms the page in on fields with smaller text */
+  .search-input,
+  .folder-name-input {
+    font-size: 1rem;
   }
 
-  .floating-pill-bar {
-    padding: 4px 6px;
-    gap: 2px;
+  .text-floating-toolbar {
+    max-width: calc(100% - 16px);
+    padding: 3px 6px;
+    gap: 0;
   }
 
-  .pill-btn {
-    width: 33px;
-    height: 33px;
-  }
-
-  .color-popover {
-    width: 220px;
+  .format-separator {
+    margin: 0 2px;
   }
 }
 
-@media (max-width: 400px) {
-  .sidebar-header {
-    padding: 14px 14px 10px 14px;
+/* Drawing tools on two rows where one row would not fit */
+@media (max-width: 540px) {
+  .floating-pill-bar {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: 2px 6px;
+    padding: 6px 10px;
+    border-radius: var(--radius-lg);
   }
 
-  .sidebar-search-container {
-    padding: 0 14px 10px 14px;
+  .pill-divider {
+    display: none;
   }
 
-  .notes-cards-container {
-    padding: 6px 14px;
+  .canvas-viewport {
+    padding-bottom: 140px;
+  }
+}
+
+/* Finger-sized controls on touch screens */
+@media (pointer: coarse), (max-width: 767px) {
+  .btn-new-note,
+  .search-input,
+  .sidebar-nav-item,
+  .sidebar-nav-item.sub-folder,
+  .btn-install-card,
+  .folder-menu-item,
+  .export-menu-item,
+  .size-option-btn,
+  .bg-option-btn,
+  .btn-page-add,
+  .folder-name-input,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    min-height: 44px;
   }
 
-  .segmented-tab span {
-    font-size: 0.76rem;
+  .btn-add-folder,
+  .search-clear-btn,
+  .btn-back-nav,
+  .segmented-tab,
+  .btn-folder-pill,
+  .btn-icon-action,
+  .pill-btn,
+  .btn-page-nav,
+  .modal-close-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .segmented-toggle {
+    padding: 0 2px;
+  }
+
+  .search-clear-btn {
+    right: 0;
+  }
+
+  .folders-header {
+    padding: 4px 0 0 10px;
+  }
+
+  .btn-format-tool {
+    width: 44px;
+    height: 44px;
+    min-width: 36px;
+  }
+
+  .color-popover {
+    width: 294px;
+  }
+
+  .palette-grid {
+    gap: 5px;
+  }
+
+  .color-bubble,
+  .custom-color-bubble {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pages-popover {
+    width: 250px;
+  }
+
+  .folder-color-options {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 44px));
+    gap: 2px;
+  }
+
+  .folder-color-option {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    padding: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

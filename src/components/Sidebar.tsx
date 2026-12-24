@@ -111,6 +111,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <input
             type="text"
             className="search-input"
+            aria-label="Search notes"
+            dir="auto"
             placeholder="Search notes"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -161,7 +163,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onOpenFolderModal}
             title="Create new folder"
           >
-            <FolderPlus size={15} />
+            <FolderPlus size={18} />
           </button>
         </div>
 
@@ -181,7 +183,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className="folder-color-dot"
                     style={{ backgroundColor: folder.color || '#2563eb' }}
                   />
-                  <span className="folder-name-text">{folder.name}</span>
+                  <span className="folder-name-text" dir="auto">{folder.name}</span>
                 </div>
                 <span className="nav-badge">{count}</span>
               </button>
@@ -201,20 +203,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
           filteredNotes.map((note) => {
             const isSelected = note.id === activeNoteId;
             return (
-              <div
+              <button
                 key={note.id}
+                type="button"
                 className={`note-card ${isSelected ? 'selected' : ''}`}
+                aria-current={isSelected}
                 onClick={() => onSelectNote(note.id)}
               >
-                <div className="note-card-header">
-                  <h3 className="note-card-title">{note.title || 'Untitled'}</h3>
+                <span className="note-card-header">
+                  <span className="note-card-title" dir="auto">{note.title || 'Untitled'}</span>
                   {note.pinned && (
                     <Pin size={13} className="note-card-pin" fill="#2563eb" color="#2563eb" />
                   )}
-                </div>
-                <p className="note-card-snippet">{getSnippet(note)}</p>
+                </span>
+                <span className="note-card-snippet" dir="auto">{getSnippet(note)}</span>
                 <span className="note-card-date">{formatDate(note.updatedAt)}</span>
-              </div>
+              </button>
             );
           })
         )}

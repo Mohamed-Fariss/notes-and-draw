@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FileText,
+  Folder as FolderIcon,
   PenTool,
   ChevronLeft,
   ChevronDown,
@@ -46,6 +47,22 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showFolderDropdown, setShowFolderDropdown] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  // Escape closes the open menu
+  const isMenuOpen = showExportMenu || showFolderDropdown;
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setShowExportMenu(false);
+      setShowFolderDropdown(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMenuOpen]);
+
+  const trimmedContent = note.content.trim();
+  const wordCount = trimmedContent ? trimmedContent.split(/\s+/).length : 0;
 
   // Active drawing page
   const activePageIndex = Math.min(
@@ -178,6 +195,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
           <div className="segmented-toggle">
             <button
               className={`segmented-tab ${!isHandwriting ? 'active' : ''}`}
+              aria-pressed={!isHandwriting}
               onClick={() => handleToggleViewMode('text')}
               title="Text Mode"
             >
@@ -186,6 +204,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
             </button>
             <button
               className={`segmented-tab ${isHandwriting ? 'active' : ''}`}
+              aria-pressed={isHandwriting}
               onClick={() => handleToggleViewMode('canvas')}
               title="Handwriting Mode"
             >
@@ -195,7 +214,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
           </div>
 
           {/* "Saved" Status Indicator */}
-          <span className="saved-status-text">
+          <span className="saved-status-text" role="status">
             {isSaving ? 'Saving...' : 'Saved'}
           </span>
         </div>
@@ -206,10 +225,20 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
           <div className="folder-dropdown-wrapper">
             <button
               className="btn-folder-pill"
-              onClick={() => setShowFolderDropdown(!showFolderDropdown)}
+              onClick={() => {
+                setShowFolderDropdown(!showFolderDropdown);
+                setShowExportMenu(false);
+              }}
               title="Assign folder"
+              aria-label={`Folder: ${folderDisplayName}`}
+              aria-expanded={showFolderDropdown}
             >
-              <span>{folderDisplayName}</span>
+              <FolderIcon
+                size={17}
+                className="folder-pill-icon"
+                color={currentFolder?.color || '#64748b'}
+              />
+              <span dir="auto">{folderDisplayName}</span>
               <ChevronDown size={14} className="chevron-icon" />
             </button>
 
@@ -234,7 +263,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
                       className="folder-color-dot"
                       style={{ backgroundColor: f.color || '#2563eb' }}
                     />
-                    <span>{f.name}</span>
+                    <span dir="auto">{f.name}</span>
                   </button>
                 ))}
               </div>
@@ -258,8 +287,12 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
           <div className="export-dropdown-wrapper">
             <button
               className="btn-icon-action"
-              onClick={() => setShowExportMenu(!showExportMenu)}
+              onClick={() => {
+                setShowExportMenu(!showExportMenu);
+                setShowFolderDropdown(false);
+              }}
               title="Export note"
+              aria-expanded={showExportMenu}
             >
               <Download size={17} color="#64748b" />
             </button>
@@ -344,13 +377,18 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
               <input
                 type="text"
                 className="document-title-input"
+                aria-label="Note title"
+                dir="auto"
                 value={note.title}
                 onChange={(e) => handleTitleChange(e.target.value)}
                 placeholder="Untitled"
               />
 
               {/* Note Date Subtitle */}
-              <div className="document-date-subtitle">{formattedDate}</div>
+              <div className="document-date-subtitle">
+                {formattedDate}
+                {wordCount > 0 && ` · ${wordCount} ${wordCount === 1 ? 'word' : 'words'}`}
+              </div>
 
               {/* Text Body Editor */}
               <TextEditor content={note.content} onChange={handleContentChange} />
