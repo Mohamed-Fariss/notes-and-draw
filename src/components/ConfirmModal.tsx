@@ -30,7 +30,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
       <div className="modal-card">
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {isDanger && <AlertTriangle size={20} color="#f43f5e" />}
+            {isDanger && <AlertTriangle size={20} color="var(--danger)" />}
             <h3 className="modal-title">{title}</h3>
           </div>
           <button className="modal-close-btn" onClick={onCancel} title="Close">

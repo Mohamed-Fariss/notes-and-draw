@@ -6,7 +6,22 @@ import { NoteEditor } from './components/NoteEditor';
 import { FolderModal } from './components/FolderModal';
 import { InstallModal } from './components/InstallModal';
 import { usePWA } from './hooks/usePWA';
+import { useTheme } from './hooks/useTheme';
 import { Plus, BookOpen } from 'lucide-react';
+
+const UNDO_DELETE_MS = 10000;
+
+// Pinned first, then updated recently
+function compareNotes(a: Note, b: Note): number {
+  if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+  return b.updatedAt - a.updatedAt;
+}
+
+interface DeletedNote {
+  note: Note;
+  // Empty note created because the last one was deleted
+  replacementId?: string;
+}
 
 export function App() {
   const [notes, setNotes] = useState<Note[]>([]);
@@ -53,6 +68,16 @@ export function App() {
   }, []);
 
   const { canInstall, isStandalone, isOnline, triggerInstall } = usePWA();
+
+  const { theme, toggleTheme } = useTheme();
+  const [lastDeleted, setLastDeleted] = useState<DeletedNote | null>(null);
+
+  // The offer to undo a deletion goes away by itself
+  useEffect(() => {
+    if (!lastDeleted) return;
+    const timer = setTimeout(() => setLastDeleted(null), UNDO_DELETE_MS);
+    return () => clearTimeout(timer);
+  }, [lastDeleted]);
 
   const saveTimerRef = useRef<number | null>(null);
   // Latest unsaved version of each note, keyed by id, so that editing a second
@@ -159,12 +184,7 @@ export function App() {
       const updatedList = prevNotes.map((n) =>
         n.id === updatedNote.id ? updatedNote : n
       );
-      // Sort pinned first, then updated recently
-      return updatedList.sort((a, b) => {
-        if (a.pinned && !b.pinned) return -1;
-        if (!a.pinned && b.pinned) return 1;
-        return b.updatedAt - a.updatedAt;
-      });
+      return updatedList.sort(compareNotes);
     });
 
     triggerAutoSave(updatedNote);
@@ -189,6 +209,10 @@ export function App() {
 
   // Delete Note
   const handleDeleteNote = async (noteId: string) => {
+    const deletedNote = notes.find((n) => n.id === noteId);
+    if (!deletedNote) return;
+    let replacementId: string | undefined;
+
     // A queued save must not bring the deleted note back
     pendingSavesRef.current.delete(noteId);
     await storage.deleteNote(noteId);
@@ -201,6 +225,7 @@ export function App() {
       } else {
         // If all notes are deleted, create a fresh one
         const freshNote = createDefaultNote();
+        replacementId = freshNote.id;
         setNotes([freshNote]);
         setActiveNoteId(freshNote.id);
         await storage.saveNote(freshNote);
@@ -209,6 +234,27 @@ export function App() {
         closeEditor();
       }
     }
+
+    setLastDeleted({ note: deletedNote, replacementId });
+  };
+
+  // Bring back the note that was just deleted
+  const handleUndoDelete = async () => {
+    if (!lastDeleted) return;
+    const { note, replacementId } = lastDeleted;
+    setLastDeleted(null);
+
+    // The empty replacement goes away again, unless it was used meanwhile
+    const unusedReplacement = notes.find(
+      (n) => n.id === replacementId && n.updatedAt === n.createdAt
+    );
+    setNotes((prev) =>
+      [note, ...prev.filter((n) => n.id !== unusedReplacement?.id)].sort(compareNotes)
+    );
+    setActiveNoteId(note.id);
+
+    await storage.saveNote(note);
+    if (unusedReplacement) await storage.deleteNote(unusedReplacement.id);
   };
 
   // Toggle Note Pin
@@ -260,7 +306,7 @@ export function App() {
           style={{
             width: 24,
             height: 24,
-            border: '2.5px solid #2563eb',
+            border: '2.5px solid var(--primary)',
             borderTopColor: 'transparent',
             borderRadius: '50%',
             animation: 'spin 0.8s linear infinite',
@@ -300,6 +346,8 @@ export function App() {
           canInstallPrompt={canInstall}
           onOpenInstallModal={() => setIsInstallModalOpen(true)}
           isMobileScreen={isMobileScreen}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
       )}
 
@@ -334,6 +382,20 @@ export function App() {
           </main>
         )
       )}
+
+      {/* Undo message, in a region screen readers announce */}
+      <div className="toast-region" role="status">
+        {lastDeleted && (
+          <div className="toast" key={lastDeleted.note.id}>
+            <span className="toast-text">
+              Deleted “<bdi>{lastDeleted.note.title || 'Untitled'}</bdi>”
+            </span>
+            <button className="toast-undo" onClick={handleUndoDelete}>
+              Undo
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* New Folder Modal */}
       <FolderModal
